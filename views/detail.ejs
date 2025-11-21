@@ -56,7 +56,11 @@
         </table>
         
         <div style="margin-top: 20px; text-align: right;">
-             <a href="/update/<%= parcel._id %>" class="btn" style="background-color: #ffc107; color: black;">Cập nhật trạng thái</a>
+             <a href="/update/<%= parcel._id %>" class="btn" style="background-color: #ffc107; color: black; margin-right: 10px;">Cập nhật trạng thái</a>
+             
+             <form action="/delete/<%= parcel._id %>" method="POST" style="display: inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa đơn hàng này không? Hành động này không thể hoàn tác!');">
+                <button type="submit" class="btn" style="background-color: #dc3545; cursor: pointer;">Xóa đơn hàng</button>
+             </form>
         </div>
     </div>
 </body>

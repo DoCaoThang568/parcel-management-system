@@ -202,6 +202,29 @@ app.post('/update/:id', async (req, res) => {
     }
 });
 
+/**
+ * Route: POST /delete/:id
+ * Description: Deletes a specific parcel from the database by its ID.
+ * Operations: Uses deleteOne to remove the document.
+ */
+app.post('/delete/:id', async (req, res) => {
+    try {
+        const parcelId = req.params.id;
+
+        // Execute the delete operation
+        await db.collection('buu_pham').deleteOne({ _id: new ObjectId(parcelId) });
+
+        console.log(`>>> Deleted parcel ID: ${parcelId}`);
+
+        // Redirect user back to the homepage after deletion
+        res.redirect('/');
+        
+    } catch (error) {
+        console.error('Error deleting parcel:', error);
+        res.status(500).send('Error deleting parcel');
+    }
+});
+
 // Start the server
 app.listen(port, () => {
     console.log(`Server is running at http://localhost:${port}`);
