@@ -244,6 +244,45 @@ app.post('/delete/:id', async (req, res) => {
     }
 });
 
+/**
+ * Route: GET /shippers
+ * Description: Retrieves and displays the list of delivery staff (shippers).
+ */
+app.get('/shippers', async (req, res) => {
+    try {
+        // Fetch all documents from 'nhan_vien_giao_hang' collection
+        const shippers = await db.collection('nhan_vien_giao_hang').find({}).toArray();
+        res.render('shippers', { shippers: shippers });
+    } catch (error) {
+        console.error('Error fetching shippers:', error);
+        res.status(500).send('Internal Server Error');
+    }
+});
+
+/**
+ * Route: POST /shippers
+ * Description: Adds a new delivery staff member to the database.
+ */
+app.post('/shippers', async (req, res) => {
+    try {
+        const newShipper = {
+            ma_nhan_vien: req.body.ma_nhan_vien,
+            ho_ten: req.body.ho_ten,
+            sdt: req.body.sdt,
+            khu_vuc_hoat_dong: req.body.khu_vuc_hoat_dong
+        };
+
+        await db.collection('nhan_vien_giao_hang').insertOne(newShipper);
+        console.log(`>>> Added new shipper: ${newShipper.ma_nhan_vien}`);
+        
+        // Reload the page to show the new list
+        res.redirect('/shippers');
+    } catch (error) {
+        console.error('Error adding shipper:', error);
+        res.status(500).send('Error adding shipper');
+    }
+});
+
 // Start the server
 app.listen(port, () => {
     console.log(`Server is running at http://localhost:${port}`);
