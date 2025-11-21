@@ -16,6 +16,7 @@
             <h3>Thông tin chung</h3>
             <p><strong>Sản phẩm:</strong> <%= parcel.ten_san_pham %></p>
             <p><strong>Trạng thái hiện tại:</strong> <span class="status"><%= parcel.trang_thai_hien_tai %></span></p>
+            <p><strong>Giá trị hàng hóa:</strong> <%= parcel.gia_tri ? parcel.gia_tri.toLocaleString('vi-VN') : 0 %> VNĐ</p>
             <p><strong>Phí vận chuyển:</strong> <%= parcel.phi_van_chuyen %> VNĐ</p>
             <p><strong>Thu hộ (COD):</strong> <%= parcel.tien_thu_ho_COD %> VNĐ</p>
         </div>

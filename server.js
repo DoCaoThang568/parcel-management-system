@@ -92,6 +92,7 @@ app.post('/create', async (req, res) => {
             ma_don_hang: req.body.ma_don_hang,
             ten_san_pham: req.body.ten_san_pham,
             khoi_luong: parseFloat(req.body.khoi_luong),
+            gia_tri: parseInt(req.body.gia_tri) || 0,
             phi_van_chuyen: parseInt(req.body.phi_van_chuyen),
             tien_thu_ho_COD: 0, // Default value
             
