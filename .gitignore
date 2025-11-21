@@ -1,0 +1,9 @@
+# Dependency directory
+node_modules/
+
+# System files
+Thumbs.db
+.DS_Store
+
+# Logs
+npm-debug.log*

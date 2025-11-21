@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Chi Tiết Bưu Phẩm</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h1>Chi Tiết Đơn Hàng: <%= parcel.ma_don_hang %></h1>
+            <a href="/" class="btn" style="background-color: #6c757d;">Quay lại</a>
+        </div>
+
+        <div style="background: #e9ecef; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+            <h3>Thông tin chung</h3>
+            <p><strong>Sản phẩm:</strong> <%= parcel.ten_san_pham %></p>
+            <p><strong>Trạng thái hiện tại:</strong> <span class="status"><%= parcel.trang_thai_hien_tai %></span></p>
+            <p><strong>Phí vận chuyển:</strong> <%= parcel.phi_van_chuyen %> VNĐ</p>
+            <p><strong>Thu hộ (COD):</strong> <%= parcel.tien_thu_ho_COD %> VNĐ</p>
+        </div>
+
+        <div style="display: flex; gap: 20px; margin-bottom: 20px;">
+            <div style="flex: 1; border: 1px solid #ddd; padding: 15px; border-radius: 5px;">
+                <h3>Người Gửi</h3>
+                <p><strong>Họ tên:</strong> <%= parcel.nguoi_gui.ho_ten %></p>
+                <p><strong>SĐT:</strong> <%= parcel.nguoi_gui.sdt %></p>
+                <p><strong>Địa chỉ:</strong> <%= parcel.nguoi_gui.dia_chi %></p>
+            </div>
+            <div style="flex: 1; border: 1px solid #ddd; padding: 15px; border-radius: 5px;">
+                <h3>Người Nhận</h3>
+                <p><strong>Họ tên:</strong> <%= parcel.nguoi_nhan.ho_ten %></p>
+                <p><strong>SĐT:</strong> <%= parcel.nguoi_nhan.sdt %></p>
+                <p><strong>Địa chỉ:</strong> <%= parcel.nguoi_nhan.dia_chi %></p>
+            </div>
+        </div>
+
+        <h3>Lịch sử hành trình</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Thời gian</th>
+                    <th>Trạng thái</th>
+                    <th>Vị trí</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% parcel.hanh_trinh.forEach(function(item) { %>
+                    <tr>
+                        <td><%= new Date(item.thoi_gian).toLocaleString('vi-VN') %></td>
+                        <td><%= item.trang_thai %></td>
+                        <td><%= item.vi_tri %></td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+        
+        <div style="margin-top: 20px; text-align: right;">
+             <a href="#" class="btn" style="background-color: #ffc107; color: black;">Cập nhật trạng thái</a>
+        </div>
+    </div>
+</body>
+</html>
