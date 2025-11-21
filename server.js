@@ -39,16 +39,34 @@ connectDB();
 
 /**
  * Route: GET /
- * Description: Retrieves all parcels from the database and returns them as JSON.
- * Purpose: Initial testing of database connectivity and data retrieval.
+ * Description: Retrieves parcels with optional search functionality.
+ * Operations: Uses $or and $regex to search across multiple fields (Code, Sender Name, Address).
  */
 app.get('/', async (req, res) => {
     try {
-        // Fetch all documents from the 'buu_pham' collection
-        const parcels = await db.collection('buu_pham').find({}).toArray();
+        const searchQuery = req.query.q;
+        let filter = {};
+
+        if (searchQuery) {
+            // Create a case-insensitive regular expression
+            const regex = new RegExp(searchQuery, 'i');
+            
+            // Search in Order Code, Sender Name, or Sender Address (as per report section 4.3.2)
+            filter = {
+                $or: [
+                    { ma_don_hang: regex },
+                    { "nguoi_gui.ho_ten": regex },
+                    { "nguoi_gui.dia_chi": regex }
+                ]
+            };
+        }
+
+        // Fetch documents matching the filter
+        const parcels = await db.collection('buu_pham').find(filter).toArray();
         
-        // Render the 'index.ejs' template and pass the data object 'parcels'
-        res.render('index', { parcels: parcels });
+        // Render view with parcels and the current search query (to keep it in the input box)
+        res.render('index', { parcels: parcels, query: searchQuery });
+        
     } catch (error) {
         console.error('Error rendering homepage:', error);
         res.status(500).send('Internal Server Error');
