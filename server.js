@@ -56,6 +56,14 @@ app.get('/', async (req, res) => {
 });
 
 /**
+ * Route: GET /create
+ * Description: Renders the form to create a new parcel order.
+ */
+app.get('/create', (req, res) => {
+    res.render('create');
+});
+
+/**
  * Route: POST /create
  * Description: Handles the form submission, constructs the parcel object, and inserts it into MongoDB.
  */
@@ -135,15 +143,66 @@ app.get('/detail/:id', async (req, res) => {
     }
 });
 
-// Start the server
-app.listen(port, () => {
-    console.log(`Server is running at http://localhost:${port}`);
+/**
+ * Route: GET /update/:id
+ * Description: Renders the status update form for a specific parcel.
+ */
+app.get('/update/:id', async (req, res) => {
+    try {
+        const parcelId = req.params.id;
+        const parcel = await db.collection('buu_pham').findOne({ _id: new ObjectId(parcelId) });
+        
+        if (!parcel) return res.status(404).send('Parcel not found');
+        
+        res.render('update', { parcel: parcel });
+    } catch (error) {
+        console.error('Error loading update page:', error);
+        res.status(500).send('Internal Server Error');
+    }
 });
 
 /**
- * Route: GET /create
- * Description: Renders the form to create a new parcel order.
+ * Route: POST /update/:id
+ * Description: Updates the parcel's current status and appends a new entry to the journey history.
+ * Operations: Uses $set to update 'trang_thai_hien_tai' and $push to add to 'hanh_trinh'.
  */
-app.get('/create', (req, res) => {
-    res.render('create');
+app.post('/update/:id', async (req, res) => {
+    try {
+        const parcelId = req.params.id;
+        const newStatus = req.body.trang_thai;
+        const currentLocation = req.body.vi_tri;
+
+        await db.collection('buu_pham').updateOne(
+            { _id: new ObjectId(parcelId) },
+            {
+                // Update the current status field and modification date
+                $set: {
+                    trang_thai_hien_tai: newStatus,
+                    ngay_cap_nhat: new Date()
+                },
+                // Add a new record to the journey history array
+                $push: {
+                    hanh_trinh: {
+                        trang_thai: newStatus,
+                        vi_tri: currentLocation,
+                        thoi_gian: new Date()
+                    }
+                }
+            }
+        );
+
+        console.log(`>>> Updated status for parcel ID: ${parcelId}`);
+        
+        // Redirect back to the detail page to show the new history
+        res.redirect(`/detail/${parcelId}`);
+        
+    } catch (error) {
+        console.error('Error updating parcel:', error);
+        res.status(500).send('Error updating parcel');
+    }
+});
+
+// Start the server
+app.listen(port, () => {
+    console.log(`Server is running at http://localhost:${port}`);
 });

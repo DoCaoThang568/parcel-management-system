@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Cập nhật trạng thái</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container" style="max-width: 600px;">
+        <h1>Cập nhật: <%= parcel.ma_don_hang %></h1>
+        
+        <form action="/update/<%= parcel._id %>" method="POST">
+            
+            <label>Trạng thái mới:</label>
+            <select name="trang_thai" required style="width: 100%; margin-bottom: 15px; padding: 8px;">
+                <option value="Đang vận chuyển">Đang vận chuyển</option>
+                <option value="Đã đến bưu cục">Đã đến bưu cục</option>
+                <option value="Đang giao hàng">Đang giao hàng</option>
+                <option value="Giao thành công">Giao thành công</option>
+                <option value="Giao thất bại">Giao thất bại</option>
+                <option value="Hoàn trả">Hoàn trả</option>
+            </select>
+
+            <label>Vị trí hiện tại (Bưu cục/Kho):</label>
+            <input type="text" name="vi_tri" placeholder="VD: Kho Quận 7" required style="width: 100%; margin-bottom: 20px; padding: 8px;">
+
+            <button type="submit" class="btn">Lưu Cập Nhật</button>
+            <a href="/detail/<%= parcel._id %>" class="btn" style="background-color: #6c757d; margin-left: 10px;">Hủy</a>
+        </form>
+    </div>
+</body>
+</html>
