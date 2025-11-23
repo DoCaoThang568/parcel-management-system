@@ -75,9 +75,18 @@ app.get('/', async (req, res) => {
 
         // Fetch documents matching the filter
         const parcels = await db.collection('buu_pham').find(filter).toArray();
+                
+        // Calculate Dashboard Stats
+        const totalOrders = await db.collection('buu_pham').countDocuments({});
+        const deliveringOrders = await db.collection('buu_pham').countDocuments({ trang_thai_hien_tai: "Đang vận chuyển" });
+        const completedOrders = await db.collection('buu_pham').countDocuments({ trang_thai_hien_tai: "Giao thành công" });
+        const pendingOrders = await db.collection('buu_pham').countDocuments({ trang_thai_hien_tai: "Chờ lấy hàng" });
+        
+        const stats = { totalOrders, deliveringOrders, completedOrders, pendingOrders };
+        console.log('>>> [STEP 1] Stats calculated:', stats);
         
         // Render view with parcels and the current search query (to keep it in the input box)
-        res.render('index', { parcels: parcels, query: searchQuery });
+        res.render('index', { parcels: parcels, query: searchQuery, stats: stats });
         
     } catch (error) {
         console.error('Error rendering homepage:', error);
@@ -89,8 +98,15 @@ app.get('/', async (req, res) => {
  * Route: GET /create
  * Description: Renders the form to create a new parcel order.
  */
-app.get('/create', (req, res) => {
-    res.render('create');
+app.get('/create', async (req, res) => {
+    try {
+        const shippers = await db.collection('nhan_vien_giao_hang').find({}).toArray();
+        console.log('>>> [STEP 3] Shippers found:', shippers.length);
+        res.render('create', { shippers: shippers });
+    } catch (error) {
+        console.error('Error loading create page:', error);
+        res.status(500).send('Internal Server Error');
+    }
 });
 
 /**
@@ -103,7 +119,8 @@ app.post('/create', async (req, res) => {
         if (!req.body.ma_don_hang || !req.body.ten_san_pham || 
             !req.body.gui_ten || !req.body.gui_diachi || 
             !req.body.nhan_ten || !req.body.nhan_diachi) {
-            return res.render('create', { error: 'Vui lòng điền đầy đủ thông tin bắt buộc (Mã đơn, Tên SP, Người gửi/nhận, Địa chỉ)!' });
+            const shippers = await db.collection('nhan_vien_giao_hang').find({}).toArray();
+            return res.render('create', { shippers: shippers, error: 'Vui lòng điền đầy đủ thông tin bắt buộc (Mã đơn, Tên SP, Người gửi/nhận, Địa chỉ)!' });
         }
 
         // 2. Validate Numeric Values
@@ -111,18 +128,21 @@ app.post('/create', async (req, res) => {
         const phi_van_chuyen = parseInt(req.body.phi_van_chuyen) || 0;
         
         if (gia_tri < 0 || phi_van_chuyen < 0) {
-            return res.render('create', { error: 'Giá trị đơn hàng và phí vận chuyển không được là số âm!' });
+            const shippers = await db.collection('nhan_vien_giao_hang').find({}).toArray();
+            return res.render('create', { shippers: shippers, error: 'Giá trị đơn hàng và phí vận chuyển không được là số âm!' });
         }
 
         // 3. Validate Phone Numbers
         if (!isValidPhone(req.body.gui_sdt) || !isValidPhone(req.body.nhan_sdt)) {
-            return res.render('create', { error: 'Số điện thoại người gửi hoặc người nhận không hợp lệ (phải là 10-11 số)!' });
+            const shippers = await db.collection('nhan_vien_giao_hang').find({}).toArray();
+            return res.render('create', { shippers: shippers, error: 'Số điện thoại người gửi hoặc người nhận không hợp lệ (phải là 10-11 số)!' });
         }
 
         // 4. Check for Duplicate Order Code (Async check)
         const existingParcel = await db.collection('buu_pham').findOne({ ma_don_hang: req.body.ma_don_hang });
         if (existingParcel) {
-            return res.render('create', { error: `Mã đơn hàng '${req.body.ma_don_hang}' đã tồn tại! Vui lòng chọn mã khác.` });
+            const shippers = await db.collection('nhan_vien_giao_hang').find({}).toArray();
+            return res.render('create', { shippers: shippers, error: `Mã đơn hàng '${req.body.ma_don_hang}' đã tồn tại! Vui lòng chọn mã khác.` });
         }
 
         // 5. Construct Data Object (Sanitize data)
@@ -146,6 +166,11 @@ app.post('/create', async (req, res) => {
                 dia_chi: req.body.nhan_diachi.trim()
             },
             
+            shipper: req.body.shipper_id ? {
+                id: req.body.shipper_id,
+                ho_ten: req.body.shipper_name
+            } : null,
+            
             trang_thai_hien_tai: "Chờ lấy hàng",
             hanh_trinh: [
                 {
@@ -166,7 +191,8 @@ app.post('/create', async (req, res) => {
         
     } catch (error) {
         console.error('Error creating parcel:', error);
-        res.render('create', { error: 'Lỗi hệ thống: Không thể tạo đơn hàng.' });
+        const shippers = await db.collection('nhan_vien_giao_hang').find({}).toArray();
+        res.render('create', { shippers: shippers, error: 'Lỗi hệ thống: Không thể tạo đơn hàng.' });
     }
 });
 

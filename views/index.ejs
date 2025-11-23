@@ -33,6 +33,39 @@
                 </a>
             </div>
 
+            
+            <!-- Dashboard Stats -->
+            <div class="grid-4 mb-4">
+                <div class="card" style="border-left: 4px solid var(--primary); display: flex; align-items: center; gap: 1rem;">
+                    <div style="font-size: 2rem;">📦</div>
+                    <div>
+                        <div style="font-size: 0.875rem; color: var(--text-muted);">Tổng đơn hàng</div>
+                        <div style="font-size: 1.5rem; font-weight: 700;"><%= stats.totalOrders %></div>
+                    </div>
+                </div>
+                <div class="card" style="border-left: 4px solid var(--secondary); display: flex; align-items: center; gap: 1rem;">
+                    <div style="font-size: 2rem;">🚚</div>
+                    <div>
+                        <div style="font-size: 0.875rem; color: var(--text-muted);">Đang giao</div>
+                        <div style="font-size: 1.5rem; font-weight: 700;"><%= stats.deliveringOrders %></div>
+                    </div>
+                </div>
+                <div class="card" style="border-left: 4px solid var(--success); display: flex; align-items: center; gap: 1rem;">
+                    <div style="font-size: 2rem;">✅</div>
+                    <div>
+                        <div style="font-size: 0.875rem; color: var(--text-muted);">Hoàn thành</div>
+                        <div style="font-size: 1.5rem; font-weight: 700;"><%= stats.completedOrders %></div>
+                    </div>
+                </div>
+                <div class="card" style="border-left: 4px solid var(--warning); display: flex; align-items: center; gap: 1rem;">
+                    <div style="font-size: 2rem;">⏳</div>
+                    <div>
+                        <div style="font-size: 0.875rem; color: var(--text-muted);">Chờ lấy hàng</div>
+                        <div style="font-size: 1.5rem; font-weight: 700;"><%= stats.pendingOrders %></div>
+                    </div>
+                </div>
+            </div>
+
             <div class="card">
                 <form action="/" method="GET" class="search-bar mb-4" style="margin-bottom: 2rem;">
                     <input type="text" name="q" class="search-input" placeholder="Tìm kiếm theo mã đơn, tên khách hàng..." value="<%= typeof query !== 'undefined' ? query : '' %>">

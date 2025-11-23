@@ -118,6 +118,21 @@
                                 </div>
                             </div>
 
+            <hr style="border: 0; border-top: 1px solid var(--border); margin: 2rem 0;">
+
+            <h3 class="mb-4">4. Thông tin giao hàng</h3>
+            <div class="form-group">
+                <label class="form-label">Shipper phụ trách</label>
+                <select name="shipper_id" class="form-control" onchange="document.getElementById('shipper_name').value = this.options[this.selectedIndex].text">
+                    <option value="">-- Chưa gán shipper --</option>
+                    <% if (typeof shippers !== 'undefined' && shippers.length > 0) { %>
+                        <% shippers.forEach(function(shipper) { %>
+                            <option value="<%= shipper._id %>"><%= shipper.ho_ten %> (<%= shipper.khu_vuc_hoat_dong %>)</option>
+                        <% }); %>
+                    <% } %>
+                </select>
+                <input type="hidden" name="shipper_name" id="shipper_name">
+            </div>
                             <div style="margin-top: 2rem; text-align: right;">
                                 <a href="/" class="btn btn-secondary" style="margin-right: 1rem;">Hủy bỏ</a>
                                 <button type="submit" class="btn btn-primary">Lưu Đơn Hàng</button>
