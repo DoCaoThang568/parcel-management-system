@@ -100,28 +100,38 @@ app.get('/create', (req, res) => {
 app.post('/create', async (req, res) => {
     try {
         // 1. Validate Required Fields
-        if (!req.body.ma_don_hang || !req.body.ten_san_pham) {
-            return res.render('create', { error: 'Vui lòng điền đầy đủ Mã đơn hàng và Tên sản phẩm!' });
+        if (!req.body.ma_don_hang || !req.body.ten_san_pham || 
+            !req.body.gui_ten || !req.body.gui_diachi || 
+            !req.body.nhan_ten || !req.body.nhan_diachi) {
+            return res.render('create', { error: 'Vui lòng điền đầy đủ thông tin bắt buộc (Mã đơn, Tên SP, Người gửi/nhận, Địa chỉ)!' });
         }
 
-        // 2. Validate Phone Numbers
+        // 2. Validate Numeric Values
+        const gia_tri = parseInt(req.body.gia_tri) || 0;
+        const phi_van_chuyen = parseInt(req.body.phi_van_chuyen) || 0;
+        
+        if (gia_tri < 0 || phi_van_chuyen < 0) {
+            return res.render('create', { error: 'Giá trị đơn hàng và phí vận chuyển không được là số âm!' });
+        }
+
+        // 3. Validate Phone Numbers
         if (!isValidPhone(req.body.gui_sdt) || !isValidPhone(req.body.nhan_sdt)) {
             return res.render('create', { error: 'Số điện thoại người gửi hoặc người nhận không hợp lệ (phải là 10-11 số)!' });
         }
 
-        // 3. Check for Duplicate Order Code (Async check)
+        // 4. Check for Duplicate Order Code (Async check)
         const existingParcel = await db.collection('buu_pham').findOne({ ma_don_hang: req.body.ma_don_hang });
         if (existingParcel) {
             return res.render('create', { error: `Mã đơn hàng '${req.body.ma_don_hang}' đã tồn tại! Vui lòng chọn mã khác.` });
         }
 
-        // 4. Construct Data Object (Sanitize data)
+        // 5. Construct Data Object (Sanitize data)
         const newParcel = {
             ma_don_hang: req.body.ma_don_hang.trim(), // Remove extra spaces
             ten_san_pham: req.body.ten_san_pham.trim(),
             khoi_luong: parseFloat(req.body.khoi_luong) || 0,
-            gia_tri: parseInt(req.body.gia_tri) || 0,
-            phi_van_chuyen: parseInt(req.body.phi_van_chuyen) || 0,
+            gia_tri: gia_tri,
+            phi_van_chuyen: phi_van_chuyen,
             tien_thu_ho_COD: 0,
             
             nguoi_gui: {
@@ -290,12 +300,17 @@ app.post('/shippers', async (req, res) => {
         // Fetch list first to re-render if error occurs
         const shippers = await db.collection('nhan_vien_giao_hang').find({}).toArray();
 
-        // 1. Validate Phone Number
+        // 1. Validate Required Fields
+        if (!req.body.ma_nhan_vien || !req.body.ho_ten || !req.body.khu_vuc_hoat_dong) {
+            return res.render('shippers', { shippers: shippers, error: 'Vui lòng điền đầy đủ thông tin (Mã NV, Họ tên, Khu vực)!' });
+        }
+
+        // 2. Validate Phone Number
         if (!isValidPhone(req.body.sdt)) {
             return res.render('shippers', { shippers: shippers, error: 'Số điện thoại nhân viên không hợp lệ!' });
         }
 
-        // 2. Check Duplicate Staff Code
+        // 3. Check Duplicate Staff Code
         const existingShipper = await db.collection('nhan_vien_giao_hang').findOne({ ma_nhan_vien: req.body.ma_nhan_vien });
         if (existingShipper) {
             return res.render('shippers', { shippers: shippers, error: `Mã nhân viên '${req.body.ma_nhan_vien}' đã tồn tại!` });
