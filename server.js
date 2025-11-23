@@ -16,6 +16,18 @@ const url = 'mongodb://localhost:27017';
 const dbName = 'GiaoNhanBuuPham';
 let db;
 
+// --- HELPER FUNCTIONS ---
+
+/**
+ * Validates if a phone number is valid (digits only, 10-11 characters).
+ * @param {string} phone - The phone number to check.
+ * @returns {boolean} - True if valid, False otherwise.
+ */
+function isValidPhone(phone) {
+    const phoneRegex = /^[0-9]{10,11}$/;
+    return phoneRegex.test(phone);
+}
+
 /**
  * Establishes a connection to the MongoDB database.
  * Logs a success message upon connection or an error message on failure.
@@ -83,36 +95,48 @@ app.get('/create', (req, res) => {
 
 /**
  * Route: POST /create
- * Description: Handles the form submission, constructs the parcel object, and inserts it into MongoDB.
+ * Description: Handles parcel creation with VALIDATION.
  */
 app.post('/create', async (req, res) => {
     try {
-        // Construct the document object from form data
+        // 1. Validate Required Fields
+        if (!req.body.ma_don_hang || !req.body.ten_san_pham) {
+            return res.render('create', { error: 'Vui lòng điền đầy đủ Mã đơn hàng và Tên sản phẩm!' });
+        }
+
+        // 2. Validate Phone Numbers
+        if (!isValidPhone(req.body.gui_sdt) || !isValidPhone(req.body.nhan_sdt)) {
+            return res.render('create', { error: 'Số điện thoại người gửi hoặc người nhận không hợp lệ (phải là 10-11 số)!' });
+        }
+
+        // 3. Check for Duplicate Order Code (Async check)
+        const existingParcel = await db.collection('buu_pham').findOne({ ma_don_hang: req.body.ma_don_hang });
+        if (existingParcel) {
+            return res.render('create', { error: `Mã đơn hàng '${req.body.ma_don_hang}' đã tồn tại! Vui lòng chọn mã khác.` });
+        }
+
+        // 4. Construct Data Object (Sanitize data)
         const newParcel = {
-            ma_don_hang: req.body.ma_don_hang,
-            ten_san_pham: req.body.ten_san_pham,
-            khoi_luong: parseFloat(req.body.khoi_luong),
+            ma_don_hang: req.body.ma_don_hang.trim(), // Remove extra spaces
+            ten_san_pham: req.body.ten_san_pham.trim(),
+            khoi_luong: parseFloat(req.body.khoi_luong) || 0,
             gia_tri: parseInt(req.body.gia_tri) || 0,
-            phi_van_chuyen: parseInt(req.body.phi_van_chuyen),
-            tien_thu_ho_COD: 0, // Default value
+            phi_van_chuyen: parseInt(req.body.phi_van_chuyen) || 0,
+            tien_thu_ho_COD: 0,
             
-            // Embedded Object: Sender Information
             nguoi_gui: {
-                ho_ten: req.body.gui_ten,
-                sdt: req.body.gui_sdt,
-                dia_chi: req.body.gui_diachi
+                ho_ten: req.body.gui_ten.trim(),
+                sdt: req.body.gui_sdt.trim(),
+                dia_chi: req.body.gui_diachi.trim()
             },
             
-            // Embedded Object: Receiver Information
             nguoi_nhan: {
-                ho_ten: req.body.nhan_ten,
-                sdt: req.body.nhan_sdt,
-                dia_chi: req.body.nhan_diachi
+                ho_ten: req.body.nhan_ten.trim(),
+                sdt: req.body.nhan_sdt.trim(),
+                dia_chi: req.body.nhan_diachi.trim()
             },
             
-            trang_thai_hien_tai: "Chờ lấy hàng", // Initial status
-            
-            // Embedded Array: Tracking History (Initialize with creation event)
+            trang_thai_hien_tai: "Chờ lấy hàng",
             hanh_trinh: [
                 {
                     trang_thai: "Đã tạo đơn hàng",
@@ -124,17 +148,15 @@ app.post('/create', async (req, res) => {
             ngay_cap_nhat: new Date()
         };
 
-        // Insert the new document into the collection
         await db.collection('buu_pham').insertOne(newParcel);
-        
         console.log(`>>> Created new parcel: ${newParcel.ma_don_hang}`);
         
-        // Redirect user back to the homepage
+        // Success: Redirect to homepage
         res.redirect('/');
         
     } catch (error) {
         console.error('Error creating parcel:', error);
-        res.status(500).send('Error creating parcel');
+        res.render('create', { error: 'Lỗi hệ thống: Không thể tạo đơn hàng.' });
     }
 });
 
@@ -261,22 +283,36 @@ app.get('/shippers', async (req, res) => {
 
 /**
  * Route: POST /shippers
- * Description: Adds a new delivery staff member to the database.
+ * Description: Adds a new delivery staff member with VALIDATION.
  */
 app.post('/shippers', async (req, res) => {
     try {
+        // Fetch list first to re-render if error occurs
+        const shippers = await db.collection('nhan_vien_giao_hang').find({}).toArray();
+
+        // 1. Validate Phone Number
+        if (!isValidPhone(req.body.sdt)) {
+            return res.render('shippers', { shippers: shippers, error: 'Số điện thoại nhân viên không hợp lệ!' });
+        }
+
+        // 2. Check Duplicate Staff Code
+        const existingShipper = await db.collection('nhan_vien_giao_hang').findOne({ ma_nhan_vien: req.body.ma_nhan_vien });
+        if (existingShipper) {
+            return res.render('shippers', { shippers: shippers, error: `Mã nhân viên '${req.body.ma_nhan_vien}' đã tồn tại!` });
+        }
+
         const newShipper = {
-            ma_nhan_vien: req.body.ma_nhan_vien,
-            ho_ten: req.body.ho_ten,
-            sdt: req.body.sdt,
-            khu_vuc_hoat_dong: req.body.khu_vuc_hoat_dong
+            ma_nhan_vien: req.body.ma_nhan_vien.trim(),
+            ho_ten: req.body.ho_ten.trim(),
+            sdt: req.body.sdt.trim(),
+            khu_vuc_hoat_dong: req.body.khu_vuc_hoat_dong.trim()
         };
 
         await db.collection('nhan_vien_giao_hang').insertOne(newShipper);
         console.log(`>>> Added new shipper: ${newShipper.ma_nhan_vien}`);
         
-        // Reload the page to show the new list
         res.redirect('/shippers');
+
     } catch (error) {
         console.error('Error adding shipper:', error);
         res.status(500).send('Error adding shipper');

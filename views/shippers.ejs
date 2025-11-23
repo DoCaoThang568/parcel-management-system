@@ -1,64 +1,136 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản Lý Nhân Viên Giao Hàng</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
 </head>
+
 <body>
-    <div style="background-color: #333; overflow: hidden; padding: 10px 20px; margin-bottom: 20px;">
-        <a href="/" style="color: white; text-decoration: none; padding: 14px 16px;">📦 Quản Lý Bưu Phẩm</a>
-        <a href="/shippers" style="color: white; text-decoration: none; padding: 14px 16px; font-weight: bold;">👤 Quản Lý Shipper</a>
-    </div>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <span>📦</span> GiaoNhanPro
+            </div>
+            <nav class="nav-menu">
+                <a href="/" class="nav-item">
+                    <span>📦</span> Quản Lý Bưu Phẩm
+                </a>
+                <a href="/shippers" class="nav-item active">
+                    <span>👤</span> Quản Lý Shipper
+                </a>
+            </nav>
+        </aside>
 
-    <div class="container" style="display: flex; gap: 30px;">
-        
-        <div style="flex: 1;">
-            <h2>+ Thêm Nhân Viên</h2>
-            <form action="/shippers" method="POST" style="background: #f9f9f9; padding: 20px; border-radius: 5px; border: 1px solid #ddd;">
-                <label>Mã NV:</label>
-                <input type="text" name="ma_nhan_vien" placeholder="VD: SHIP02" required style="width: 100%; margin-bottom: 10px; padding: 8px;">
-                
-                <label>Họ tên:</label>
-                <input type="text" name="ho_ten" required style="width: 100%; margin-bottom: 10px; padding: 8px;">
-                
-                <label>Số điện thoại:</label>
-                <input type="text" name="sdt" required style="width: 100%; margin-bottom: 10px; padding: 8px;">
-                
-                <label>Khu vực hoạt động:</label>
-                <input type="text" name="khu_vuc_hoat_dong" placeholder="VD: Quận 1" required style="width: 100%; margin-bottom: 20px; padding: 8px;">
-                
-                <button type="submit" class="btn">Lưu Nhân Viên</button>
-            </form>
-        </div>
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="mb-4">
+                <h1>Quản Lý Shipper</h1>
+                <p>Quản lý danh sách nhân viên giao hàng và khu vực hoạt động.</p>
+            </div>
 
-        <div style="flex: 2;">
-            <h2>Danh Sách Nhân Viên</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Mã NV</th>
-                        <th>Họ Tên</th>
-                        <th>SĐT</th>
-                        <th>Khu Vực</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <% if (shippers.length > 0) { %>
-                        <% shippers.forEach(function(shipper) { %>
-                            <tr>
-                                <td><%= shipper.ma_nhan_vien %></td>
-                                <td><%= shipper.ho_ten %></td>
-                                <td><%= shipper.sdt %></td>
-                                <td><%= shipper.khu_vuc_hoat_dong %></td>
-                            </tr>
-                        <% }); %>
-                    <% } else { %>
-                        <tr><td colspan="4">Chưa có nhân viên nào.</td></tr>
-                    <% } %>
-                </tbody>
-            </table>
-        </div>
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
+
+                <!-- Add Shipper Form -->
+                <div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Thêm Nhân Viên</h3>
+                        </div>
+
+                        <% if (typeof error !=='undefined' ) { %>
+                            <div
+                                style="background-color: #fee2e2; color: #ef4444; padding: 0.75rem; border-radius: 0.5rem; margin-bottom: 1rem; font-size: 0.875rem;">
+                                <%= error %>
+                            </div>
+                            <% } %>
+
+                                <form action="/shippers" method="POST">
+                                    <div class="form-group">
+                                        <label class="form-label">Mã NV <span class="text-danger">*</span></label>
+                                        <input type="text" name="ma_nhan_vien" class="form-control"
+                                            placeholder="VD: SHIP02" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Họ tên <span class="text-danger">*</span></label>
+                                        <input type="text" name="ho_ten" class="form-control" placeholder="Nguyễn Văn A"
+                                            required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Số điện thoại <span
+                                                class="text-danger">*</span></label>
+                                        <input type="text" name="sdt" class="form-control" placeholder="090..."
+                                            required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Khu vực <span class="text-danger">*</span></label>
+                                        <input type="text" name="khu_vuc_hoat_dong" class="form-control"
+                                            placeholder="VD: Quận 1" required>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary" style="width: 100%;">Lưu Nhân
+                                        Viên</button>
+                                </form>
+                    </div>
+                </div>
+
+                <!-- Shipper List -->
+                <div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Danh Sách Nhân Viên</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Mã NV</th>
+                                        <th>Họ Tên</th>
+                                        <th>SĐT</th>
+                                        <th>Khu Vực</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% if (shippers.length> 0) { %>
+                                        <% shippers.forEach(function(shipper) { %>
+                                            <tr>
+                                                <td><strong>
+                                                        <%= shipper.ma_nhan_vien %>
+                                                    </strong></td>
+                                                <td>
+                                                    <%= shipper.ho_ten %>
+                                                </td>
+                                                <td>
+                                                    <%= shipper.sdt %>
+                                                </td>
+                                                <td><span class="badge badge-gray">
+                                                        <%= shipper.khu_vuc_hoat_dong %>
+                                                    </span></td>
+                                            </tr>
+                                            <% }); %>
+                                                <% } else { %>
+                                                    <tr>
+                                                        <td colspan="4"
+                                                            style="text-align: center; padding: 2rem; color: #64748b;">
+                                                            Chưa có nhân viên nào.</td>
+                                                    </tr>
+                                                    <% } %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
     </div>
 </body>
+
 </html>
