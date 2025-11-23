@@ -231,7 +231,10 @@ app.get('/update/:id', async (req, res) => {
         
         if (!parcel) return res.status(404).send('Parcel not found');
         
-        res.render('update', { parcel: parcel });
+        const shippers = await db.collection('nhan_vien_giao_hang').find({}).toArray();
+        console.log('>>> [STEP 6] Shippers found for update:', shippers.length);
+
+        res.render('update', { parcel: parcel, shippers: shippers });
     } catch (error) {
         console.error('Error loading update page:', error);
         res.status(500).send('Internal Server Error');
@@ -255,6 +258,10 @@ app.post('/update/:id', async (req, res) => {
                 // Update the current status field and modification date
                 $set: {
                     trang_thai_hien_tai: newStatus,
+                    shipper: req.body.shipper_id ? {
+                        id: req.body.shipper_id,
+                        ho_ten: req.body.shipper_name
+                    } : null,
                     ngay_cap_nhat: new Date()
                 },
                 // Add a new record to the journey history array

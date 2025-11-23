@@ -55,6 +55,26 @@
                         <input type="text" name="vi_tri" class="form-control" placeholder="VD: Kho Quận 7" required>
                     </div>
 
+                    <hr style="border: 0; border-top: 1px solid var(--border); margin: 2rem 0;">
+
+                    <h3 class="mb-4">Thông tin giao hàng</h3>
+                    <div class="form-group">
+                        <label class="form-label">Shipper phụ trách</label>
+                        <select name="shipper_id" class="form-control" onchange="document.getElementById('shipper_name').value = this.options[this.selectedIndex].text">
+                            <option value="">-- Chưa gán shipper --</option>
+                            <% if (typeof shippers !== 'undefined' && shippers.length > 0) { %>
+                                <% shippers.forEach(function(shipper) { %>
+                                    <option value="<%= shipper._id %>" 
+                                        <%= (parcel.shipper && parcel.shipper.id === shipper._id.toString()) ? 'selected' : '' %>>
+                                        <%= shipper.ho_ten %> (<%= shipper.khu_vuc_hoat_dong %>)
+                                    </option>
+                                <% }); %>
+                            <% } %>
+                        </select>
+                        <input type="hidden" name="shipper_name" id="shipper_name" 
+                            value="<%= (parcel.shipper && parcel.shipper.ho_ten) ? parcel.shipper.ho_ten : '' %>">
+                    </div>
+
                     <div style="margin-top: 2rem; text-align: right;">
                         <a href="/detail/<%= parcel._id %>" class="btn btn-secondary" style="margin-right: 1rem;">Hủy
                             bỏ</a>
