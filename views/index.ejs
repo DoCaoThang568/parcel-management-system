@@ -83,6 +83,7 @@
                                 <th>Tên Sản Phẩm</th>
                                 <th>Người Gửi</th>
                                 <th>Người Nhận</th>
+                                <th>Shipper</th>
                                 <th>Trạng Thái</th>
                                 <th>Hành Động</th>
                             </tr>
@@ -96,6 +97,13 @@
                                         <td><%= parcel.nguoi_gui.ho_ten %></td>
                                         <td><%= parcel.nguoi_nhan.ho_ten %></td>
                                         <td>
+                                            <% if (parcel.shipper && parcel.shipper.ho_ten) { %>
+                                                <span style="color: var(--primary); font-weight: 500;">👤 <%= parcel.shipper.ho_ten %></span>
+                                            <% } else { %>
+                                                <span style="color: var(--text-muted); font-style: italic;">Chưa gán</span>
+                                            <% } %>
+                                        </td>
+                                        <td>
                                             <span class="badge badge-blue"><%= parcel.trang_thai_hien_tai %></span>
                                         </td>
                                         <td>
@@ -105,7 +113,7 @@
                                 <% }); %>
                             <% } else { %>
                                 <tr>
-                                    <td colspan="6" style="text-align: center; padding: 3rem; color: #64748b;">
+                                    <td colspan="7" style="text-align: center; padding: 3rem; color: #64748b;">
                                         Không tìm thấy dữ liệu phù hợp.
                                     </td>
                                 </tr>
