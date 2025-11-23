@@ -126,6 +126,28 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Shipper Info -->
+                <div class="card" style="margin-bottom: 0;">
+                    <div class="card-header">
+                        <h3 class="card-title">Shipper Phụ Trách</h3>
+                    </div>
+                    <% if (parcel.shipper && parcel.shipper.ho_ten) { %>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <div>
+                                <span style="color: var(--text-muted); font-size: 0.875rem;">Họ tên</span>
+                                <div style="font-weight: 500; color: var(--primary);">
+                                    👤 <%= parcel.shipper.ho_ten %>
+                                </div>
+                            </div>
+                        </div>
+                    <% } else { %>
+                        <div style="text-align: center; padding: 2rem 1rem; color: var(--text-muted);">
+                            <div style="font-size: 2rem; margin-bottom: 0.5rem;">📦</div>
+                            <div style="font-style: italic;">Chưa gán shipper</div>
+                        </div>
+                    <% } %>
+                </div>
             </div>
 
             <!-- Journey Timeline -->

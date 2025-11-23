@@ -7,3 +7,6 @@ Thumbs.db
 
 # Logs
 npm-debug.log*
+
+# Progress file
+PROGRESS.md
